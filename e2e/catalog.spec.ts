@@ -47,7 +47,7 @@ test("product opens with the same 100 ml price and can be added to the order", a
 });
 
 for (const width of [320, 390, 768, 1440]) {
-  test(`catalog and light footer fit a ${width}px viewport`, async ({ page }) => {
+  test(`catalog and dark footer fit a ${width}px viewport`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -64,7 +64,7 @@ for (const width of [320, 390, 768, 1440]) {
     const footer = page.locator(".site-footer");
     await footer.scrollIntoViewIfNeeded();
     await expect(footer.getByRole("link", { name: "Privacidade", exact: true })).toBeVisible();
-    expect(await footer.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe("rgb(250, 248, 245)");
+    expect(await footer.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe("rgb(7, 7, 6)");
     await footer.screenshot({ path: `test-results/footer-${width}.png` });
     expect(errors).toEqual([]);
   });

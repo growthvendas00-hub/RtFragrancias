@@ -50,4 +50,3 @@ Nunca versione as chaves. Não use o prefixo NEXT_PUBLIC_ para segredos. Não é
 ## Verificação
 
 Rode `npm run typecheck`, `npm run lint`, `npm test` e `npm run build`. Os testes de navegador usam `npm run test:e2e` e um servidor local isolado com dados temporários de teste. No Windows usam Edge. No Linux instale o navegador com `npx playwright install --with-deps chromium`. Nenhum produto de teste é gravado no banco.
-
