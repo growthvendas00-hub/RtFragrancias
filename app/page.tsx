@@ -21,7 +21,6 @@ export default async function HomePage() {
       <section className="rt-hero" aria-labelledby="hero-title">
         <picture>
           <source media="(max-width: 680px)" srcSet={settings.heroMobileImageUrl || hero}/>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={hero} alt="" fetchPriority="high"/>
         </picture>
         <div className="rt-intro">

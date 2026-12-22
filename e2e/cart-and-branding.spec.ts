@@ -91,3 +91,20 @@ for (const width of [320, 390, 768, 1440]) {
     await page.screenshot({ path: `test-results/cart-rt-imports-${width}.png`, fullPage: true });
   });
 }
+
+test("admin settings and the storefront use the same logo and sales number", async ({ page }) => {
+  test.skip(Boolean(process.env.PLAYWRIGHT_BASE_URL), "Local isolated settings only");
+  await page.goto("/admin/configuracoes");
+  await expect(page.locator("input[name=brandName]")).toHaveValue("Rt Imports");
+  await expect(page.locator("input[name=whatsapp]")).toHaveValue("5528999482887");
+  await expect(page.locator("input[name=logoUrl]")).toHaveValue("/brand/rt-imports.png");
+  await expect(page.locator(".rt-admin img")).toHaveAttribute("alt", "Rt Imports");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const banner = page.locator(".rt-hero img");
+  await expect(banner).toHaveAttribute("src", "/brand/oud.webp");
+  await expect.poll(() => banner.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.getByRole("link", { name: "Atendimento pelo WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/5528999482887\?/);
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await expect(page.locator("#rt-nav")).toBeVisible();
+});
