@@ -87,7 +87,7 @@ export function CatalogExplorer({ products }: { products: PublicProductCard[] })
         </label>
       </div>
       <div className="catalog-display-bar">
-        <p className="catalog-count" role="status">{filtered.length ? `${offset + 1}–${Math.min(offset + PAGE_SIZE, filtered.length)} de ${filtered.length} perfumes` : "0 perfumes encontrados"}</p>
+        <p className="catalog-count" role="status">{filtered.length ? `${offset + 1}–${Math.min(offset + PAGE_SIZE, filtered.length)} de ${filtered.length} ${filtered.length === 1 ? "perfume" : "perfumes"}` : "0 perfumes encontrados"}</p>
         <div className="catalog-view" role="group" aria-label="Visualização do catálogo">
           {views.map(({ value, label, Icon }) => <button key={value} type="button" aria-pressed={view === value} onClick={() => updateParams({ visualizacao: value === "grid" ? null : value }, true)}><Icon size={17} aria-hidden/><span>{label}</span></button>)}
         </div>

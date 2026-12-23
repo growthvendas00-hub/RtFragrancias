@@ -66,21 +66,23 @@ export function WhatsAppOrderForm({
     const price = sizeObj?.price != null && sizeObj.price > 0 ? sizeObj.price : effectiveVariantPrice(variant);
 
     const existing = items.find(item => item.slug === productSlug && item.model === model && item.size === size);
-    if ((existing?.quantity ?? 0) + quantity > MAX_ITEM_QUANTITY) {
+    const available = MAX_ITEM_QUANTITY - (existing?.quantity ?? 0);
+    if (available <= 0) {
       setMessage(`Você já tem ${existing?.quantity ?? 0} na sacola. O limite por opção é ${MAX_ITEM_QUANTITY} unidades.`);
       return;
     }
+    const addedQuantity = Math.min(quantity, available);
     addItem({
       slug: productSlug,
       name: productName,
       brand: productBrand || STORE_BRAND_NAME,
       model,
       size,
-      quantity,
+      quantity: addedQuantity,
       unitPrice: price,
     });
 
-    setAdded({ model, size, quantity });
+    setAdded({ model, size, quantity: addedQuantity });
   }
 
   if (added && items.some(item => item.slug === productSlug && item.model === added.model && item.size === added.size)) {
@@ -88,6 +90,7 @@ export function WhatsAppOrderForm({
       <CheckCircle2 aria-hidden size={34}/>
       <h2 role="status">Produto adicionado à sacola</h2>
       <p>{added.quantity} × {productName} · {added.model}{added.size && " · " + added.size}</p>
+      {added.quantity < quantity && <p>Limite de {MAX_ITEM_QUANTITY} unidades atingido para esta opção.</p>}
       <p className="rt-added-total">{count} {count === 1 ? "item" : "itens"} na sacola · {formatPrice(bagTotal)}</p>
       <div className="rt-bag-actions">
         <StoreLink className="button-secondary" href="/#perfumes"><ArrowLeft size={16}/>Continuar comprando</StoreLink>

@@ -31,3 +31,26 @@ test("shopping stays on the home screen and preserves filters", async ({ page })
   await expect(panel).toHaveCount(0);
   await expect(page).toHaveURL(/\/$/);
 });
+
+test("admin can simulate two perfumes without mixing them into the live bag", async ({ page }) => {
+  test.skip(Boolean(process.env.PLAYWRIGHT_BASE_URL), "Local fixture");
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/admin/demonstracao");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const link = (name: string) => page.getByRole("link", { name, exact: true });
+  await expect(page.locator(".catalog-cell")).toHaveCount(3);
+  await button("Ver Oud Imperial").click();
+  await button("Adicionar à sacola").click();
+  await link("Continuar comprando").click();
+  await expect(link("Sacola (1 item)")).toBeVisible();
+  await button("Ver Cedro Noir").click();
+  await button("Adicionar à sacola").click();
+  await link("Ver sacola").click();
+  await expect(page.locator(".cart-item")).toHaveCount(2);
+  await button("Finalizar pedido").click();
+  await expect(page.locator(".cart-total")).toHaveText(/489,80/);
+  const url = new URL((await link("Simular no WhatsApp").getAttribute("href"))!);
+  expect(url.searchParams.get("text")).toContain("TESTE SEM VALOR DE COMPRA");
+  await page.goto("/");
+  await expect(link("Sacola (0 itens)")).toBeVisible();
+});

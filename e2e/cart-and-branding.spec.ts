@@ -67,6 +67,7 @@ test("product quantity and repeated additions stay consistent with the cart", as
   await page.goto("/produto/oud-royale");
   await page.getByRole("spinbutton", { name: "Quantidade", exact: true }).fill("9");
   await page.getByRole("button", { name: "Adicionar à sacola", exact: true }).click();
+  await expect(page.getByText("Limite de 10 unidades atingido para esta opção.")).toBeVisible();
   await page.goto("/carrinho");
   await expect(page.getByRole("spinbutton", { name: "Quantidade de Oud Royale" })).toHaveValue("10");
   await expect(page.locator(".cart-total")).toHaveText(/3\.020,00/);

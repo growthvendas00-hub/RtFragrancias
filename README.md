@@ -1,6 +1,6 @@
 # Rt Imports
 
-Loja de perfumaria árabe e importada com catálogo, carrinho, checkout pelo [WhatsApp](https://wa.me/5528999482887), painel administrativo e área de vendedores. O banco começa vazio. Até a publicação da primeira fragrância, a vitrine mostra três exemplos com carrinho separado e mensagem de teste. Para ocultar a demonstração mesmo sem produtos publicados, defina RT_SHOW_DEMOS=0 e faça um novo deploy. A imagem do banner é institucional.
+Loja de perfumaria árabe e importada com catálogo, carrinho, checkout pelo [WhatsApp](https://wa.me/5528999482887), painel administrativo e área de vendedores. O banco começa vazio. A demonstração em /admin/demonstracao exige acesso administrativo e tem três exemplos com sacola independente. A mensagem de teste é identificada como simulação. A imagem do banner é institucional.
 
 ## Configurar um Supabase novo
 
