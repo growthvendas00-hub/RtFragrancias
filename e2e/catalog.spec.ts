@@ -9,7 +9,7 @@ test("catalog shows the 100 ml price, searches all products and filters families
 
   await page.getByRole("button", { name: "Orientais", exact: true }).click();
   await expect(page.locator(".catalog-cell")).toHaveCount(2);
-  await expect(page).toHaveURL(/categoria=Orientais/);
+  await expect(page).toHaveURL(/\/#perfumes$/);
   await page.getByRole("searchbox", { name: "Buscar perfume" }).fill("Asad");
   await expect(page.locator(".catalog-cell")).toHaveCount(1);
   await expect(page.locator(".catalog-cell")).toContainText("Asad");

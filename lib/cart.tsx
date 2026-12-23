@@ -17,62 +17,69 @@ type CartContextValue = {
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
-const STORAGE_KEY = "rt-imports-cart";
-const EMPTY_STATE = { items: [] as CartItem[], ready: false };
-let state = EMPTY_STATE;
-const listeners = new Set<() => void>();
+function createCartStore(storageKey: string) {
+  const EMPTY_STATE = { items: [] as CartItem[], ready: false };
+  let state = EMPTY_STATE;
+  const listeners = new Set<() => void>();
 
-function readStorage() {
-  try {
-    return parseStoredCart(localStorage.getItem(STORAGE_KEY));
-  } catch { return []; }
-}
-
-function persist() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
-  } catch { /* The cart remains usable when browser storage is unavailable. */ }
-}
-
-function emit() { listeners.forEach((listener) => listener()); }
-
-function syncStorage() {
-  state = { items: readStorage(), ready: true };
-  emit();
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  if (listeners.size === 1) {
-    state = { items: readStorage(), ready: true };
-    persist();
-    window.addEventListener("storage", syncStorage);
+  function readStorage() {
+    try {
+      return parseStoredCart(localStorage.getItem(storageKey));
+    } catch { return []; }
   }
-  return () => {
-    listeners.delete(listener);
-    if (!listeners.size) window.removeEventListener("storage", syncStorage);
-  };
+
+  function persist() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(state.items));
+    } catch { /* The cart remains usable when browser storage is unavailable. */ }
+  }
+
+  function emit() { listeners.forEach((listener) => listener()); }
+
+  function syncStorage() {
+    state = { items: readStorage(), ready: true };
+    emit();
+  }
+
+  function subscribe(listener: () => void) {
+    listeners.add(listener);
+    if (listeners.size === 1) {
+      state = { items: readStorage(), ready: true };
+      persist();
+      window.addEventListener("storage", syncStorage);
+    }
+    return () => {
+      listeners.delete(listener);
+      if (!listeners.size) window.removeEventListener("storage", syncStorage);
+    };
+  }
+
+  function getSnapshot() { return state; }
+  function getServerSnapshot() { return EMPTY_STATE; }
+
+  function updateItems(update: (items: CartItem[]) => CartItem[]) {
+    state = { items: update(state.ready ? state.items : readStorage()), ready: true };
+    persist();
+    emit();
+  }
+
+  const addItem = (item: Omit<CartItem, "id">) => updateItems((items) => {
+    const existing = items.find((entry) => entry.slug === item.slug && entry.model === item.model && entry.size === item.size);
+    if (existing) return items.map((entry) => entry.id === existing.id ? { ...entry, quantity: normalizeQuantity(entry.quantity + item.quantity) } : entry);
+    return [...items, { ...item, quantity: normalizeQuantity(item.quantity), id: crypto.randomUUID() }];
+  });
+  const removeItem = (id: string) => updateItems((items) => items.filter((item) => item.id !== id));
+  const updateQuantity = (id: string, quantity: number) => updateItems((items) => items.map((item) => item.id === id ? { ...item, quantity: normalizeQuantity(quantity, item.quantity) } : item));
+  const clear = () => updateItems(() => []);
+
+  return { subscribe, getSnapshot, getServerSnapshot, addItem, removeItem, updateQuantity, clear };
 }
 
-function getSnapshot() { return state; }
-function getServerSnapshot() { return EMPTY_STATE; }
+const store = createCartStore("rt-imports-cart");
+const previewStore = createCartStore("rt-imports-preview-cart");
 
-function updateItems(update: (items: CartItem[]) => CartItem[]) {
-  state = { items: update(state.ready ? state.items : readStorage()), ready: true };
-  persist();
-  emit();
-}
-
-const addItem = (item: Omit<CartItem, "id">) => updateItems((items) => {
-  const existing = items.find((entry) => entry.slug === item.slug && entry.model === item.model && entry.size === item.size);
-  if (existing) return items.map((entry) => entry.id === existing.id ? { ...entry, quantity: normalizeQuantity(entry.quantity + item.quantity) } : entry);
-  return [...items, { ...item, quantity: normalizeQuantity(item.quantity), id: crypto.randomUUID() }];
-});
-const removeItem = (id: string) => updateItems((items) => items.filter((item) => item.id !== id));
-const updateQuantity = (id: string, quantity: number) => updateItems((items) => items.map((item) => item.id === id ? { ...item, quantity: normalizeQuantity(quantity, item.quantity) } : item));
-const clear = () => updateItems(() => []);
-
-export function CartProvider({ children }: { children: React.ReactNode }) {
+export function CartProvider({ children, preview = false }: { children: React.ReactNode; preview?: boolean }) {
+  const { subscribe, getSnapshot, getServerSnapshot, addItem, removeItem, updateQuantity, clear } = preview ? previewStore : store;
   const { items, ready } = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const total = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
   const count = items.reduce((sum, item) => sum + item.quantity, 0);

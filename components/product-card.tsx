@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { StoreLink as Link } from "@/components/store-link";
 import { ArrowUpRight } from "lucide-react";
 import { formatPrice } from "@/lib/format";
 import type { PublicProductCard } from "@/types/catalog";
@@ -15,7 +15,7 @@ export function ProductCard({ product, index, view = "grid" }: { product: Public
   const src = product.mainImageUrl || "/brand/rt-imports.png";
   return (
     <article className="catalog-cell">
-      <Link href={`/produto/${product.slug}`} className="product-link" aria-label={`Ver ${product.name}`}>
+      <Link href={`/produto/${product.slug}`} preview={product.isDemo} className="product-link" aria-label={`Ver ${product.name}`}>
         <div className="product-visual">
           <Image
             src={src}
@@ -26,6 +26,7 @@ export function ProductCard({ product, index, view = "grid" }: { product: Public
             priority={index < 3}
             unoptimized={isExternal(src)}
           />
+          {product.isDemo && <span className="featured-badge">Demonstração</span>}
           {product.featured && <span className="featured-badge">Destaque</span>}
         </div>
         <div className="product-copy">

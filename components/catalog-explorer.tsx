@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useRef } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useMemo, useRef, useSyncExternalStore } from "react";
+import { useSearchParams } from "next/navigation";
 import { Grid2X2, Grid3X3, List, Search, X } from "lucide-react";
 import { ProductCard } from "@/components/product-card";
 import type { PublicProductCard } from "@/types/catalog";
@@ -13,9 +13,23 @@ const views = [
   { value: "compact", label: "Compacta", Icon: Grid3X3 },
 ] as const;
 
+function subscribeToFilters(refresh: () => void) {
+  window.addEventListener("popstate", refresh);
+  window.addEventListener("rt-filter", refresh);
+  return () => {
+    window.removeEventListener("popstate", refresh);
+    window.removeEventListener("rt-filter", refresh);
+  };
+}
+
+function currentFilters(): string | null {
+  return window.history.state?.rtFilters ?? null;
+}
+
 export function CatalogExplorer({ products }: { products: PublicProductCard[] }) {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const initialParams = useSearchParams();
+  const filtersState = useSyncExternalStore(subscribeToFilters, currentFilters, () => null);
+  const searchParams = new URLSearchParams(filtersState ?? initialParams.toString());
   const sectionRef = useRef<HTMLElement>(null);
   const filters = useMemo(() => ["Todos", ...new Set(products.map((product) => product.fragranceFamily).filter((value): value is NonNullable<typeof value> => Boolean(value)))], [products]);
   const requestedCategory = searchParams.get("categoria");
@@ -37,15 +51,15 @@ export function CatalogExplorer({ products }: { products: PublicProductCard[] })
   const visible = filtered.slice(offset, offset + PAGE_SIZE);
 
   function updateParams(values: Record<string, string | null>, replace = false) {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(searchParams);
     for (const [key, value] of Object.entries(values)) {
       if (value) params.set(key, value);
       else params.delete(key);
     }
-    const next = params.toString();
-    const url = `${pathname}${next ? `?${next}` : ""}#perfumes`;
-    if (replace) window.history.replaceState(null, "", url);
-    else window.history.pushState(null, "", url);
+    const state = { rtFilters: params.toString() };
+    if (replace) window.history.replaceState(state, "", window.location.href);
+    else window.history.pushState(state, "", window.location.href);
+    window.dispatchEvent(new Event("rt-filter"));
   }
 
   function changePage(nextPage: number) {
@@ -62,7 +76,7 @@ export function CatalogExplorer({ products }: { products: PublicProductCard[] })
   );
 
   return (
-    <section ref={sectionRef} tabIndex={-1} aria-labelledby="catalog-title" className="catalog-section">
+    <section ref={sectionRef} tabIndex={-1} aria-labelledby="catalog-title" className={products.length === 3 ? "catalog-section rt-trio" : "catalog-section"}>
       <div className="rt-heading"><h2 id="catalog-title">Nossa coleção</h2>
 
         <nav id="descobrir" className="filter-scroll" aria-label="Famílias olfativas">

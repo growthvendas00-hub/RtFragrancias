@@ -1,5 +1,5 @@
 import { buildWhatsAppUrl, DEFAULT_STORE_WHATSAPP } from "@/lib/whatsapp";
-import Link from "next/link";
+import { StoreLink as Link } from "@/components/store-link";
 import { BrandMark } from "@/components/brand-mark";
 import type { CatalogSettings } from "@/types/catalog";
 

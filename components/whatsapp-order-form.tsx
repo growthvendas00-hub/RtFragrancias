@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useStoreNavigation } from "@/components/store-link";
 import { QuantityControl } from "@/components/quantity-control";
 import { STORE_BRAND_NAME } from "@/lib/brand";
 import { ShoppingBag } from "lucide-react";
@@ -25,6 +26,7 @@ export function WhatsAppOrderForm({
   sizes: ProductSize[];
   colors: ProductColor[];
 }) {
+  const navigate = useStoreNavigation();
   const { addItem } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [selectedModel, setSelectedModel] = useState(() => variants.find((variant) => variant.active && effectiveVariantPrice(variant) === getStartingPrice(variants))?.model ?? "");
@@ -66,6 +68,7 @@ export function WhatsAppOrderForm({
       unitPrice: price,
     });
 
+    if (navigate) return navigate("/carrinho");
     setAdded(true);
     setTimeout(() => setAdded(false), 2500);
   }

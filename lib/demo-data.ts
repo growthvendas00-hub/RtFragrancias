@@ -23,7 +23,8 @@ const seeds: DemoSeed[] = [
   { name: "Qaed Al Fursan", brand: "Lattafa", family: "Cítricos", accords: ["Cítrico", "Frutado"], top: ["Limão"], heart: ["Maçã"], base: ["Almíscar"], price: 139, occasion: "Dia" },
 ];
 
-export const demoProducts: Product[] = (process.env.NODE_ENV !== "production" && process.env.RT_TEST_CATALOG === "1" ? seeds : []).map((seed, index) => ({
+function buildProduct(seed: DemoSeed, index: number): Product {
+  return {
   id: `demo-${String(index + 1).padStart(2, "0")}`,
   name: seed.name,
   slug: seed.name.toLowerCase().replace(/\s+/g, "-").normalize("NFD").replace(/[\u0300-\u036f]/g, ""),
@@ -65,7 +66,29 @@ export const demoProducts: Product[] = (process.env.NODE_ENV !== "production" &&
     { name: "200 ml", price: Math.round(seed.price * 2.4) },
   ],
   measurements: [],
-}));
+  };
+}
+
+export const demoProducts: Product[] = (process.env.NODE_ENV !== "production" && process.env.RT_TEST_CATALOG === "1" ? seeds : []).map(buildProduct);
+
+const samples: DemoSeed[] = [
+  { name: "Oud Imperial", brand: "Rt Imports", family: "Orientais", accords: ["Oud", "Âmbar"], top: ["Açafrão"], heart: ["Rosa"], base: ["Oud", "Âmbar"], price: 149.9, occasion: "Noite" },
+  { name: "Veludo de Íris", brand: "Rt Imports", family: "Florais", accords: ["Íris", "Baunilha"], top: ["Bergamota"], heart: ["Íris", "Jasmim"], base: ["Baunilha"], price: 129.9, occasion: "Dia a dia" },
+  { name: "Cedro Noir", brand: "Rt Imports", family: "Amadeirados", accords: ["Cedro", "Especiarias"], top: ["Cardamomo"], heart: ["Cedro"], base: ["Sândalo"], price: 159.9, occasion: "Noite" },
+];
+
+export const showcase = samples.map((seed, index): Product => {
+  const base = buildProduct(seed, index);
+  const fullPrice = seed.price + 90;
+  return {
+    ...base, slug: "rt-demo-" + (index + 1), featured: false,
+    shortDescription: ["Rosa e açafrão sobre uma base quente de oud e âmbar.", "O frescor da bergamota encontra a suavidade da íris e da baunilha.", "Cardamomo e cedro com um fundo cremoso de sândalo."][index],
+    mainImageUrl: "/brand/demo-" + (index + 1) + ".webp",
+    variants: [{ model: "EDP", price: fullPrice, active: true, sortOrder: 0 }],
+    sizes: [{ name: "50 ml", price: seed.price }, { name: "100 ml", price: fullPrice }],
+    origin: "Demonstração", fit: "EDP",
+  };
+});
 
 export const demoSettings: CatalogSettings = {
   brandName: "Rt Imports",

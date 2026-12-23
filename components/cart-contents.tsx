@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { StoreLink as Link } from "@/components/store-link";
 import { MessageCircle, Trash2, ArrowLeft } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { buildCartWhatsAppMessage } from "@/lib/cart-domain";
@@ -8,16 +8,19 @@ import { formatPrice } from "@/lib/format";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { QuantityControl } from "@/components/quantity-control";
 
-export function CartContents({ brandName, whatsapp }: { brandName: string; whatsapp: string }) {
+export function CartContents({ brandName, whatsapp, embedded, preview }: { embedded?: boolean; preview?: boolean; brandName: string; whatsapp: string }) {
   const { items, ready, removeItem, updateQuantity, clear, total } = useCart();
-  const whatsappUrl = items.length ? buildWhatsAppUrl(whatsapp, buildCartWhatsAppMessage(items, brandName)) : null;
+  const Container = embedded ? "section" : "main";
+  const message = (preview ? "DEMONSTRAÇÃO — TESTE SEM VALOR DE COMPRA. Não processar este pedido.\n\n" : "") + buildCartWhatsAppMessage(items, brandName);
+  const whatsappUrl = items.length ? buildWhatsAppUrl(whatsapp, message) : null;
 
   return (
-    <main id="conteudo" className="container-wide px-[var(--page-gutter)] py-10">
+    <Container id={embedded ? undefined : "conteudo"} className="container-wide px-[var(--page-gutter)] py-10">
       <Link href="/#perfumes" className="inline-flex min-h-11 items-center gap-2 text-xs font-bold tracking-[.08em] uppercase mb-6">
         <ArrowLeft size={16} aria-hidden/> Continuar comprando
       </Link>
       <h1 className="font-[family-name:var(--display)] text-4xl font-medium tracking-[-.04em] mb-8">Seu pedido</h1>
+      {preview && <p className="rt-preview">Simulação de pedido · Nenhuma compra será registrada.</p>}
       {!ready ? <p role="status">Carregando seu pedido...</p> : items.length === 0 ? (
         <div className="border fine-rule p-10 text-center">
           <p className="text-[var(--muted)]">Seu pedido está vazio.</p>
@@ -48,12 +51,12 @@ export function CartContents({ brandName, whatsapp }: { brandName: string; whats
             </div>
             <div className="cart-submit-actions">
               <button type="button" onClick={clear} className="button-secondary">Limpar</button>
-              {whatsappUrl ? <a href={whatsappUrl} className="button-primary"><MessageCircle size={16} aria-hidden/>Enviar pedido no WhatsApp</a> : <p role="alert">O WhatsApp da loja precisa ser configurado.</p>}
+              {whatsappUrl ? <a href={whatsappUrl} className="button-primary"><MessageCircle size={16} aria-hidden/>{preview ? "Simular no WhatsApp" : "Enviar pedido no WhatsApp"}</a> : <p role="alert">O WhatsApp da loja precisa ser configurado.</p>}
             </div>
           </div>
           <p className="mt-6 text-xs text-[var(--muted)]">Nenhum pagamento é feito no site. A disponibilidade e a forma de pagamento são confirmadas no WhatsApp.</p>
         </>
       )}
-    </main>
+    </Container>
   );
 }
