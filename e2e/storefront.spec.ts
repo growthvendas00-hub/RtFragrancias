@@ -12,9 +12,15 @@ test("shopping stays on the home screen and preserves filters", async ({ page })
   const panel = page.getByRole("dialog");
   await expect(panel).toBeVisible();
   await panel.getByRole("spinbutton", { name: "Quantidade", exact: true }).fill("2");
-  await panel.getByRole("button", { name: "Adicionar ao pedido", exact: true }).click();
+  await panel.getByRole("button", { name: "Adicionar à sacola", exact: true }).click();
+  await expect(panel.getByText("Produto adicionado à sacola")).toBeVisible();
+  await panel.getByRole("link", { name: "Ver sacola", exact: true }).click();
+  await expect(panel.getByRole("link", { name: "Enviar pedido no WhatsApp" })).toHaveCount(0);
+  await panel.getByRole("button", { name: "Finalizar pedido" }).click();
+  await expect(panel.getByText("Revise seu pedido")).toBeVisible();
   await expect(panel.locator(".cart-total")).toHaveText(/604,00/);
   await expect(panel.getByRole("link", { name: "Enviar pedido no WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa.me\/5528999482887\?/);
+  await panel.getByRole("button", { name: "Editar sacola" }).click();
   await panel.getByRole("link", { name: "Continuar comprando" }).click();
   await expect(panel).toHaveCount(0);
   await expect(page.locator(".catalog-cell")).toHaveCount(2);

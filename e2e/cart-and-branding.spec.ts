@@ -39,6 +39,9 @@ test("existing customers can edit every quantity, use the buttons, reload and sh
   await page.reload();
   await expect(quantity).toHaveValue("2");
   expect(await page.evaluate(() => localStorage.getItem("rt-imports-cart"))).toContain("Asad");
+  await expect(page.getByRole("link", { name: "Enviar pedido no WhatsApp" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Finalizar pedido" }).click();
+  await expect(page.getByText("Revise seu pedido")).toBeVisible();
   const href = await page.getByRole("link", { name: "Enviar pedido no WhatsApp" }).getAttribute("href");
   const url = new URL(href!);
   expect(url.hostname).toBe("wa.me");
@@ -56,14 +59,14 @@ test("product quantity and repeated additions stay consistent with the cart", as
   const quantity = page.getByRole("spinbutton", { name: "Quantidade", exact: true });
   await quantity.fill("");
   await quantity.pressSequentially("2");
-  await page.getByRole("button", { name: "Adicionar ao pedido", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Adicionado!", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Adicionar à sacola", exact: true }).click();
+  await expect(page.getByText("Produto adicionado à sacola", { exact: true })).toBeVisible();
   await page.goto("/carrinho");
   await expect(page.getByRole("spinbutton", { name: "Quantidade de Oud Royale" })).toHaveValue("2");
   await expect(page.locator(".cart-total")).toHaveText(/604,00/);
   await page.goto("/produto/oud-royale");
   await page.getByRole("spinbutton", { name: "Quantidade", exact: true }).fill("9");
-  await page.getByRole("button", { name: "Adicionar ao pedido", exact: true }).click();
+  await page.getByRole("button", { name: "Adicionar à sacola", exact: true }).click();
   await page.goto("/carrinho");
   await expect(page.getByRole("spinbutton", { name: "Quantidade de Oud Royale" })).toHaveValue("10");
   await expect(page.locator(".cart-total")).toHaveText(/3\.020,00/);

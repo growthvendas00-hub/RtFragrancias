@@ -37,13 +37,11 @@ export function CatalogExplorer({ products }: { products: PublicProductCard[] })
   const query = searchParams.get("q") ?? "";
   const requestedView = searchParams.get("visualizacao");
   const view = requestedView === "list" || requestedView === "compact" ? requestedView : "grid";
-  const filtered = useMemo(() => {
-    const needle = query.trim().toLocaleLowerCase("pt-BR");
-    return products.filter((product) =>
+  const needle = query.trim().toLocaleLowerCase("pt-BR");
+  const filtered = products.filter((product) =>
       (category === "Todos" || product.fragranceFamily === category) &&
       (!needle || `${product.name} ${product.brand} ${product.fragranceFamily} ${product.accords.join(" ")}`.toLocaleLowerCase("pt-BR").includes(needle))
     );
-  }, [category, products, query]);
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const requestedPage = Number(searchParams.get("pagina") ?? 1);
   const page = Number.isSafeInteger(requestedPage) ? Math.max(1, Math.min(requestedPage, totalPages)) : 1;

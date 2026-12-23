@@ -82,6 +82,7 @@ export const showcase = samples.map((seed, index): Product => {
   const fullPrice = seed.price + 90;
   return {
     ...base, slug: "rt-demo-" + (index + 1), featured: false,
+    description: ["A rosa suaviza a intensidade do oud. O âmbar deixa uma nota quente na pele.", "A bergamota abre a composição. A íris ganha um toque macio de baunilha no fundo.", "O cardamomo abre com um toque picante e dá lugar às notas secas do cedro."][index],
     shortDescription: ["Rosa e açafrão sobre uma base quente de oud e âmbar.", "O frescor da bergamota encontra a suavidade da íris e da baunilha.", "Cardamomo e cedro com um fundo cremoso de sândalo."][index],
     mainImageUrl: "/brand/demo-" + (index + 1) + ".webp",
     variants: [{ model: "EDP", price: fullPrice, active: true, sortOrder: 0 }],

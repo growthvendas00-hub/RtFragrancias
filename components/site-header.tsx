@@ -26,8 +26,8 @@ export function SiteHeader({ settings }: { settings: CatalogSettings }) {
       </Link>
       <div className="rt-links">
         {chat && <a href={chat} aria-label="Atendimento pelo WhatsApp" target="_blank" rel="noopener noreferrer"><MessageCircle size={19}/><span>Atendimento</span></a>}
-        <Link href="/carrinho" aria-label={`Pedido (${count} itens)`} onClick={() => setOpen(false)}>
-          <ShoppingBag size={21}/><span>Meu pedido</span><b>{count}</b>
+        <Link href="/carrinho" className="rt-bag" aria-label={`Sacola (${count} ${count === 1 ? "item" : "itens"})`} onClick={() => setOpen(false)}>
+          <ShoppingBag size={21}/><span>Sacola</span><b aria-live="polite">{count}</b>
         </Link>
       </div>
     </header>

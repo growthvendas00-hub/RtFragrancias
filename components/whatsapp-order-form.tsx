@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import { useStoreNavigation } from "@/components/store-link";
+import { useState, useRef, useEffect } from "react";
+import { StoreLink } from "@/components/store-link";
 import { QuantityControl } from "@/components/quantity-control";
 import { STORE_BRAND_NAME } from "@/lib/brand";
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag, CheckCircle2, ArrowLeft } from "lucide-react";
 import { formatPrice } from "@/lib/format";
 import { effectiveVariantPrice, getCatalogPrice, getStartingPrice } from "@/lib/product-pricing";
+import { MAX_ITEM_QUANTITY } from "@/lib/cart-domain";
 import { useCart } from "@/lib/cart";
 import type { ProductColor, ProductSize, ProductVariant } from "@/types/catalog";
 
@@ -26,13 +27,19 @@ export function WhatsAppOrderForm({
   sizes: ProductSize[];
   colors: ProductColor[];
 }) {
-  const navigate = useStoreNavigation();
-  const { addItem } = useCart();
+  const { addItem, count, items, total: bagTotal } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [selectedModel, setSelectedModel] = useState(() => variants.find((variant) => variant.active && effectiveVariantPrice(variant) === getStartingPrice(variants))?.model ?? "");
   const [selectedSize, setSelectedSize] = useState(() => getCatalogPrice(variants, sizes).priceSize ?? "");
   const [message, setMessage] = useState("");
-  const [added, setAdded] = useState(false);
+  const [added, setAdded] = useState<{ model: string; size: string; quantity: number } | null>(null);
+  const confirmation = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (added) {
+      confirmation.current?.focus({ preventScroll: true });
+      confirmation.current?.scrollIntoView({ block: "center" });
+    }
+  }, [added]);
 
   const selectedVariant = variants.find((variant) => variant.model === selectedModel && variant.active);
   const selectedSizeObj = sizes.find((s) => s.name === selectedSize);
@@ -43,7 +50,7 @@ export function WhatsAppOrderForm({
   function addToCart(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
-    setAdded(false);
+    setAdded(null);
 
     const formData = new FormData(event.currentTarget);
     const model = String(formData.get("model") ?? "");
@@ -58,6 +65,11 @@ export function WhatsAppOrderForm({
 
     const price = sizeObj?.price != null && sizeObj.price > 0 ? sizeObj.price : effectiveVariantPrice(variant);
 
+    const existing = items.find(item => item.slug === productSlug && item.model === model && item.size === size);
+    if ((existing?.quantity ?? 0) + quantity > MAX_ITEM_QUANTITY) {
+      setMessage(`Você já tem ${existing?.quantity ?? 0} na sacola. O limite por opção é ${MAX_ITEM_QUANTITY} unidades.`);
+      return;
+    }
     addItem({
       slug: productSlug,
       name: productName,
@@ -68,16 +80,27 @@ export function WhatsAppOrderForm({
       unitPrice: price,
     });
 
-    if (navigate) return navigate("/carrinho");
-    setAdded(true);
-    setTimeout(() => setAdded(false), 2500);
+    setAdded({ model, size, quantity });
+  }
+
+  if (added && items.some(item => item.slug === productSlug && item.model === added.model && item.size === added.size)) {
+    return <div className="rt-added" tabIndex={-1} ref={confirmation}>
+      <CheckCircle2 aria-hidden size={34}/>
+      <h2 role="status">Produto adicionado à sacola</h2>
+      <p>{added.quantity} × {productName} · {added.model}{added.size && " · " + added.size}</p>
+      <p className="rt-added-total">{count} {count === 1 ? "item" : "itens"} na sacola · {formatPrice(bagTotal)}</p>
+      <div className="rt-bag-actions">
+        <StoreLink className="button-secondary" href="/#perfumes"><ArrowLeft size={16}/>Continuar comprando</StoreLink>
+        <StoreLink className="button-primary" href="/carrinho"><ShoppingBag size={17}/>Ver sacola</StoreLink>
+      </div>
+    </div>;
   }
 
   return (
     <section className="mt-8 border-y fine-rule bg-[var(--paper-bright)] px-4 py-6 sm:px-5" aria-labelledby="whatsapp-order-title">
       <div className="flex items-start justify-between gap-5">
         <div>
-          <p className="eyebrow text-[var(--muted)]">Adicionar ao pedido</p>
+          <p className="eyebrow text-[var(--muted)]">Sua seleção</p>
           <h2 id="whatsapp-order-title" className="mt-2 text-xl font-medium tracking-[-.025em]">Escolha sua fragrância</h2>
         </div>
         <ShoppingBag className="shrink-0 text-[var(--bronze)]" size={24} aria-hidden />
@@ -126,12 +149,12 @@ export function WhatsAppOrderForm({
           </div>
           <button className="button-primary w-full sm:w-auto" type="submit">
             <ShoppingBag size={16} aria-hidden />
-            {added ? "Adicionado!" : "Adicionar ao pedido"}
+            Adicionar à sacola
           </button>
         </div>
 
-        <p className="text-xs leading-relaxed text-[var(--muted)]">Você pode adicionar vários perfumes. Depois envie tudo junto pelo WhatsApp.</p>
-        {message && <p role="alert" className="border-l-2 border-[var(--danger)] pl-3 text-sm text-[var(--danger)]">{message}</p>}
+        <p className="text-xs leading-relaxed text-[var(--muted)]">Adicione quantos perfumes quiser e revise tudo na sacola antes de finalizar.</p>
+        {message && <p role="alert" className="border-l-2 border-[var(--danger)] pl-3 text-sm text-[var(--danger)]">{message} <StoreLink className="underline" href="/carrinho">Ver sacola</StoreLink></p>}
       </form>
     </section>
   );

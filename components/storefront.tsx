@@ -3,14 +3,15 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import type { CatalogSettings, Product } from "@/types/catalog";
-import { CartProvider } from "@/lib/cart";
+import { CartProvider, useCart } from "@/lib/cart";
 import { DEFAULT_STORE_WHATSAPP } from "@/lib/whatsapp";
-import { StoreNavigation } from "@/components/store-link";
+import { StoreLink, StoreNavigation } from "@/components/store-link";
 import { CartContents } from "@/components/cart-contents";
 import { ProductDetails } from "@/components/product-details";
 import { ProductGallery } from "@/components/product-gallery";
 
 function Panel({ label, close, children }: { label: string; close: () => void; children: ReactNode }) {
+  const { count } = useCart();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const node = dialog.current!;
@@ -23,6 +24,7 @@ function Panel({ label, close, children }: { label: string; close: () => void; c
     <div>
       <div className="rt-panel-bar">
         <span>Rt Imports</span>
+        {label !== "Sua sacola" && <StoreLink className="rt-panel-bag" href="/carrinho">Sacola ({count})</StoreLink>}
         <button type="button" aria-label="Fechar" onClick={close}><X size={20}/></button>
       </div>
       {children}
@@ -60,7 +62,12 @@ export function Storefront({ settings, products, preview, policies, children }: 
       if (anchor && !section) return false;
       if (panel) {
         close();
-        if (panel === "/carrinho" && anchor === "perfumes") return true;
+        if (anchor === "perfumes" && section) {
+          const bounds = section.getBoundingClientRect();
+          if (bounds.top < window.innerHeight * .5 && bounds.bottom > 160) return true;
+          requestAnimationFrame(() => section.scrollIntoView({ block: "start" }));
+          return true;
+        }
       }
       if (section) section.scrollIntoView({ block: "start" });
       else window.scrollTo({ top: 0 });
@@ -76,7 +83,7 @@ export function Storefront({ settings, products, preview, policies, children }: 
 
   const body = <StoreNavigation.Provider value={navigate}>
     {children}
-    {(cart || product || policy) && <Panel key={panel} label={cart ? "Seu pedido" : product?.name || "Informações da loja"} close={close}>
+    {(cart || product || policy) && <Panel key={panel} label={cart ? "Sua sacola" : product?.name || "Informações da loja"} close={close}>
       {cart && <CartContents embedded preview={preview} brandName={settings.brandName} whatsapp={settings.whatsapp || DEFAULT_STORE_WHATSAPP}/>}
       {product && <>
         {preview && <p className="rt-preview">Demonstração · Fragrância ilustrativa, sem venda real</p>}

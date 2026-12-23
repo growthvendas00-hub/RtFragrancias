@@ -38,8 +38,8 @@ test("product opens with the same 100 ml price and can be added to the order", a
   await page.goto("/produto/oud-royale");
   await expect(page.getByRole("combobox", { name: "Volume", exact: true })).toHaveValue("100 ml");
   await expect(page.getByRole("combobox", { name: "Concentração", exact: true })).toHaveValue("EDT");
-  await page.getByRole("button", { name: "Adicionar ao pedido", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Adicionado!", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Adicionar à sacola", exact: true }).click();
+  await expect(page.getByText("Produto adicionado à sacola", { exact: true })).toBeVisible();
   await page.goto("/carrinho");
   await expect(page.getByText("Oud Royale", { exact: true })).toBeVisible();
   await expect(page.getByText(/100 ml/).first()).toBeVisible();

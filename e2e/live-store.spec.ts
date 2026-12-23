@@ -18,6 +18,9 @@ test("published store uses the same Rt Imports logo in the cart and sends the ed
   await page.getByRole("button", { name: "Aumentar quantidade de Art Of Wood" }).click();
   await expect(page.getByRole("spinbutton", { name: "Quantidade de Art Of Wood" })).toHaveValue("2");
   await expect(page.locator(".cart-total")).toHaveText(/600,00/);
+  await expect(page.getByRole("link", { name: "Enviar pedido no WhatsApp" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Finalizar pedido" }).click();
+  await expect(page.getByText("Revise seu pedido")).toBeVisible();
   const href = await page.getByRole("link", { name: "Enviar pedido no WhatsApp" }).getAttribute("href");
   const message = new URL(href!).searchParams.get("text")!;
   expect(message).toContain("Rt Imports");

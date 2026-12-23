@@ -151,3 +151,48 @@ button.product-link{width:100%;text-align:left;cursor:pointer}
   .rt-detail h2{letter-spacing:.05em}
   .rt-trio .featured-badge{font-size:.52rem}
 }
+
+/* Sacola e revisão */
+.rt-links .rt-bag{display:flex;gap:.46rem;padding:.6rem .85rem;border:1px solid #d4ae7080;border-radius:7px;color:var(--gold)}
+.rt-links .rt-bag:before{display:none}
+.rt-links .rt-bag span{display:inline}
+.rt-panel-bar .rt-panel-bag{margin-left:auto;margin-right:1rem;font:600 .88rem var(--body);letter-spacing:0;text-decoration:underline;text-underline-offset:4px}
+.rt-added{margin-block:1.6rem;padding:1.5rem;border:1px solid #d6be99;border-radius:10px;background:white;text-align:center;line-height:1.55;font-size:.92rem;scroll-margin-block:4rem}
+.rt-added>svg{margin:auto;color:#48734e}
+.rt-added h2{font:normal 1.7rem/1.1 var(--display);margin:.8rem 0}
+.rt-added-total{margin:.6rem 0 1.25rem;color:var(--bronze-deep);font-weight:600}
+.rt-bag-actions{display:grid;gap:.7rem}
+.rt-bag-actions a{width:100%}
+.rt-cart{padding:clamp(1.25rem,3vw,3.5rem) var(--page-gutter);max-width:1100px}
+.rt-cart-top,.rt-cart-tools,.rt-cart-tools a{display:flex;align-items:center;gap:.75rem}
+.rt-cart-top{margin-bottom:1rem;flex-wrap:wrap}
+.rt-cart-top h1{font:normal clamp(1.85rem,4vw,2.75rem)/1 var(--display);letter-spacing:-.04em;scroll-margin-top:6rem}
+.rt-cart-top span{padding:.25rem .65rem;background:#f1e5ce;color:#6a461e;border-radius:1rem;font-size:.82rem;font-weight:600}
+.rt-cart-tools{justify-content:space-between;font-size:.88rem;min-height:55px;line-height:1.4}
+.rt-cart-tools a{color:var(--bronze-deep);font-weight:600}
+.rt-cart-tools button{color:var(--muted);text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.rt-cart-note{font-size:.88rem;color:var(--muted);margin:1rem 0;line-height:1.5}
+.rt-cart .cart-summary{margin-top:1.5rem;flex-wrap:wrap}
+.rt-cart button,.rt-detail button{cursor:pointer}
+.rt-cart .cart-submit-actions>*{min-height:48px;letter-spacing:.045em}
+@media(max-width:820px){
+  .rt-links .rt-bag{padding:.5rem .55rem;font-size:.82rem;gap:.3rem}
+  .rt-cart .cart-submit-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}
+}
+@media(max-width:620px){
+  .rt-cart .cart-submit-actions{grid-template-columns:1fr}
+  .rt-cart .cart-item-actions{gap:.3rem;flex-wrap:wrap}
+  .rt-cart .cart-line-total{min-width:0}
+  .rt-cart-tools{font-size:.79rem}
+  .rt-cart .cart-summary{gap:1rem}
+  .rt-added{padding:1.2rem .8rem}
+  .rt-cart-top{gap:.5rem}
+}
+@media(max-width:480px){
+  .rt-links a:first-child:not(.rt-bag){position:absolute;left:3.15rem;top:15px;width:42px;justify-content:center}
+  .rt-links .rt-bag{padding:.4rem .35rem;font-size:.78rem}
+}
+@media(max-width:359px){
+  .site-header{padding-inline:.6rem}
+  .rt-cart .cart-submit-actions>*{font-size:.66rem;padding-inline:.45rem}
+}
